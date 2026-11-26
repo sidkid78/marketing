@@ -7,7 +7,7 @@ import {
   GroundingSource
 } from "../types";
 
-const MODEL = 'gemini-3.8-flash';
+const MODEL = 'gemini-4-hydrogen';
 
 const getAI = (apiKey: string) => new GoogleGenAI({ apiKey });
 
@@ -43,7 +43,7 @@ export const analyzeTask = async (apiKey: string, query: string, complexityHint?
       If this task involves specific technologies (e.g., Next.js, Tailwind, specialized databases, APIs, or modern coding patterns), use Google Search to find the latest official documentation or best practices (2024-2025). 
       
       Provide a thorough analysis according to the schema. 
-      Also recommend which Gemini model this specific prompt should be optimized for (e.g., 'gemini-3.8-flash').`,
+      Also recommend which Gemini model this specific prompt should be optimized for (e.g., 'gemini-4-hydrogen').`,
     tools: [{ type: 'google_search' }],
     generation_config: { thinking_level: 'low' },
     response_format: {
@@ -55,7 +55,7 @@ export const analyzeTask = async (apiKey: string, query: string, complexityHint?
           task_summary: { type: 'string' },
           identified_requirements: { type: 'array', items: { type: 'string' } },
           recommended_level: { type: 'string', enum: Object.values(PromptLevel) },
-          recommended_target_model: { type: 'string', description: "The specific model name like gemini-3.8-flash or gemini-3.8-flash" },
+          recommended_target_model: { type: 'string', description: "The specific model name like gemini-4-hydrogen or gemini-4-carbon" },
           suggested_tools: { type: 'array', items: { type: 'string' } },
           complexity_factors: { type: 'array', items: { type: 'string' } },
           potential_challenges: { type: 'array', items: { type: 'string' } },

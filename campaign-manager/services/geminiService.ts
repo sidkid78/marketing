@@ -28,7 +28,7 @@ export const generateTweetContent = async (topic: string, format: 'single' | 'th
   try {
     const ai = getClient();
     const interaction = await ai.interactions.create({
-      model: 'gemini-3.8-flash',
+      model: 'gemini-4-hydrogen',
       input: prompt,
       system_instruction: SYSTEM_INSTRUCTION,
       response_format: {
@@ -108,7 +108,7 @@ export const analyzeAndReply = async (incomingTweet: string): Promise<string> =>
     `;
 
     const interaction = await ai.interactions.create({
-      model: 'gemini-3.8-flash',
+      model: 'gemini-4-hydrogen',
       input: prompt,
       system_instruction: SYSTEM_INSTRUCTION,
       store: false,

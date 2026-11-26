@@ -14,7 +14,7 @@ export class GeminiService {
 
   async getMentorship(history: ChatMessage[], prompt: string) {
     const interaction = await this.ai.interactions.create({
-      model: 'gemini-3.8-flash',
+      model: 'gemini-4-hydrogen',
       input: `You are an expert entrepreneurial mentor based on Alex Hormozi's philosophies. Your advice is blunt, high-leverage, and narrative-driven.
 
           Core Frameworks to use:
@@ -42,7 +42,7 @@ export class GeminiService {
 
   async auditBrandStory(story: string) {
     const interaction = await this.ai.interactions.create({
-      model: 'gemini-3.8-flash',
+      model: 'gemini-4-hydrogen',
       input: `Audit this brand story for the "Missionary vs Mercenary" distinction.
       Story: "${story}"
 
@@ -57,7 +57,7 @@ export class GeminiService {
 
   async auditCultureFeedback(feedback: string) {
     const interaction = await this.ai.interactions.create({
-      model: 'gemini-3.8-flash',
+      model: 'gemini-4-hydrogen',
       input: `You are an expert leadership coach. Audit this employee feedback for the "Kind vs Nice" distinction based on Alex Hormozi's management principles.
 
       Feedback to audit: "${feedback}"

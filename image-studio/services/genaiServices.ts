@@ -22,7 +22,7 @@ export const optimizePrompt = async (userInput: string, apiKey: string): Promise
 
   try {
     const interaction = await client.interactions.create({
-      model: 'gemini-3.8-flash',
+      model: 'gemini-4-hydrogen',
       input: userInput,
       system_instruction: systemInstruction,
       // Each call is self-contained, so opt out of server-side retention.

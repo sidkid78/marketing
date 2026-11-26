@@ -76,7 +76,7 @@ const substituteImagePlaceholders = (html: string, sources: Map<string, string>)
 
 async function generateImagePrompt(ai: GoogleGenAI, text: string): Promise<string> {
   const interaction = await ai.interactions.create({
-    model: "gemini-3.8-flash",
+    model: "gemini-4-hydrogen",
     input: `Analyze the following text and write a short, vivid, artistic image generation prompt for a background texture. Mood: "${text}"`,
     store: false,
   });
@@ -155,7 +155,7 @@ export const generateKineticArt = async (
 
   try {
     const interaction = await ai.interactions.create({
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       input,
       system_instruction: SYSTEM_INSTRUCTION,
       response_format: {

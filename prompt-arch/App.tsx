@@ -142,7 +142,7 @@ const App: React.FC<AppProps> = ({ apiKey: propApiKey }) => {
                   disabled={state.isProcessing}
                 >
                   <option value="auto">🎯 AUTO_ROUTING</option>
-                  <option value="gemini-3.8-flash">GEMINI_3_8_FLASH</option>
+                  <option value="gemini-4-hydrogen">GEMINI_3_8_FLASH</option>
                 </select>
               </div>
 

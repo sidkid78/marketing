@@ -2,7 +2,7 @@
 import { GoogleGenAI } from "@google/genai";
 import type { UserInput, Strategy, ContentIdea, PerformanceData, PerformanceAnalysis } from '../types';
 
-const MODEL_NAME = 'gemini-3.8-flash';
+const MODEL_NAME = 'gemini-4-hydrogen';
 
 // Create AI client with provided API key
 function createAIClient(apiKey: string) {

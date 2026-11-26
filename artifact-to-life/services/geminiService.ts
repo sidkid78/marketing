@@ -54,7 +54,7 @@ export const generateArtifact = async (
 
     const ai = new GoogleGenAI({ apiKey: key });
 
-    const modelId = "gemini-3.8-flash";
+    const modelId = "gemini-4-hydrogen";
 
     const input: Array<Record<string, string>> = [];
 
