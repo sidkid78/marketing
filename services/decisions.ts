@@ -1,47 +1,19 @@
 /**
- * Minimal client for the Gemini Decisions API (gemini-decision-1).
+ * Thin wrapper around the Gemini Decisions API (gemini-decision-1).
  *
  * The model returns calibrated probabilities for yes/no ("noul"), choice and
  * rubric score questions, with zero output tokens ($0.10 / 1M input). It is
  * meant for judgments code branches on, not for text.
  *
- * Called over REST because `ai.decisions` needs @google/genai 3.2+ and this
- * repo is on 2.x. Every helper resolves to null on failure so callers can
- * treat a decision as an optional enhancement.
+ * Every helper resolves to null on failure so callers can treat a decision as
+ * an optional enhancement.
  */
+import { GoogleGenAI, type Decisions } from "@google/genai";
 
-const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/decisions';
 export const DECISION_MODEL = 'gemini-decision-1';
 
-export type DecisionQuestion =
-  | {
-      type: 'noul';
-      instructions: string;
-      criteria?: { true_description: string; false_description: string };
-    }
-  | {
-      type: 'choice';
-      instructions: string;
-      /** Option id → when it applies. Keys are sorted alphabetically by the API. */
-      criteria: Record<string, string>;
-    }
-  | {
-      type: 'score';
-      instructions: string;
-      /** Level descriptions, lowest to highest (2–10 recommended). */
-      criteria: string[];
-    };
-
-export type DecisionAnswer =
-  | { type: 'noul'; noul: number; confidence: number }
-  | { type: 'choice'; choice: string; probabilities: Record<string, number>; confidence: number }
-  | {
-      type: 'score';
-      score: number;
-      probabilities: Record<string, number>;
-      legend: Record<string, string>;
-      confidence: number;
-    };
+export type DecisionQuestion = Decisions.Question;
+export type DecisionAnswer = Decisions.Answer;
 
 export async function decide(
   apiKey: string,
@@ -50,17 +22,10 @@ export async function decide(
 ): Promise<Record<string, DecisionAnswer> | null> {
   if (!apiKey) return null;
   try {
-    const res = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ model: DECISION_MODEL, input, questions }),
-    });
-    if (!res.ok) {
-      console.warn('Decisions API error:', res.status, await res.text().catch(() => ''));
-      return null;
-    }
-    const data = await res.json();
-    return (data?.answers as Record<string, DecisionAnswer>) ?? null;
+    // The Decisions API is served from v1beta.
+    const ai = new GoogleGenAI({ apiKey, apiVersion: 'v1beta' });
+    const result = await ai.decisions.create({ model: DECISION_MODEL, input, questions });
+    return result.answers ?? null;
   } catch (error) {
     console.warn('Decisions API request failed:', error);
     return null;

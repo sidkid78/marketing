@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, type Interactions } from "@google/genai";
 
 const SYSTEM_INSTRUCTION = `You are an expert AI Engineer and Product Designer specializing in "bringing artifacts to life".
 Your goal is to take a user uploaded file—which might be a polished UI design, a messy napkin sketch, a photo of a whiteboard with jumbled notes, or a picture of a real-world object (like a messy desk)—and instantly generate a fully functional, interactive, single-page HTML/JS/CSS application.
@@ -56,7 +56,7 @@ export const generateArtifact = async (
 
     const modelId = "gemini-4-hydrogen";
 
-    const input: Array<Record<string, string>> = [];
+    const input: Interactions.Content[] = [];
 
     // Add image if present
     if (imageBase64 && mimeType) {
