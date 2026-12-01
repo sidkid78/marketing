@@ -174,7 +174,17 @@ export const ContentIdeaGrid: React.FC<ContentIdeaGridProps> = ({ contentIdeas, 
               return (
                 <div key={j} className="border-t border-rule pt-4 flex-grow flex flex-col">
                   <div className="flex-grow">
-                    <h4 className="font-semibold text-ink mb-1">"{idea.headline}"</h4>
+                    <div className="flex items-start justify-between gap-3 mb-1">
+                      <h4 className="font-semibold text-ink">"{idea.headline}"</h4>
+                      {idea.quality_score !== undefined && (
+                        <span
+                          className="shrink-0 text-xs font-semibold text-ink bg-accent border border-rule px-2 py-0.5 rounded-full"
+                          title="Hook strength, CTA clarity and platform fit, scored by Gemini Decision"
+                        >
+                          {idea.quality_score}/100
+                        </span>
+                      )}
+                    </div>
                     <p className="text-sm text-ink-soft mb-2"><strong className="text-ink">Visual:</strong> {idea.visual_direction}</p>
 
                     {/* Media Generation Controls */}

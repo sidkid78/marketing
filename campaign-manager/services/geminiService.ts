@@ -1,14 +1,49 @@
 import { GoogleGenAI } from "@google/genai";
 import { TweetDraft, VisualConcept } from "../types";
+import { scoreAgainstRubrics } from "../../services/decisions";
+
+const getApiKey = () =>
+  process.env.NEXT_PUBLIC_GEMINI_API_KEY || process.env.NEXT_PUBLIC_API_KEY || '';
 
 // Helper to get client with correct key
 const getClient = () => {
-  const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY || process.env.NEXT_PUBLIC_API_KEY || '';
+  const apiKey = getApiKey();
   if (!apiKey) {
     console.warn("API Key is missing in environment variables.");
   }
   return new GoogleGenAI({ apiKey });
 };
+
+const TWEET_RUBRICS = {
+  brand_voice: {
+    instructions: 'How well does this post match the voice of HOMEase | AI: professional, knowledgeable, empathetic, and innovative, speaking to aging-in-place and AgeTech in Austin, TX?',
+    levels: [
+      'Off-brand: wrong tone, salesy, flippant, or off-topic.',
+      'Partly on-brand but generic or uneven in tone.',
+      'On-brand and on-topic.',
+      'Distinctly on-brand; sounds like a credible thought leader.',
+    ],
+  },
+  value: {
+    instructions: 'How much useful insight does this post give the reader?',
+    levels: [
+      'No real insight; filler or pure promotion.',
+      'Some value but mostly surface-level.',
+      'A clear, useful takeaway.',
+      'A specific, memorable insight worth sharing.',
+    ],
+  },
+};
+
+/** Adds a quality_score to each draft. Order is preserved (threads depend on it). */
+const scoreDrafts = (drafts: TweetDraft[]): Promise<TweetDraft[]> =>
+  Promise.all(
+    drafts.map(async (draft) => {
+      const input = `${draft.content}\n\n${(draft.hashtags ?? []).join(' ')}`;
+      const score = await scoreAgainstRubrics(getApiKey(), input, TWEET_RUBRICS);
+      return score === null ? draft : { ...draft, quality_score: score };
+    }),
+  );
 
 const SYSTEM_INSTRUCTION = `
 You are the Senior Social Media Manager for HOMEase | AI, an Austin-based AgeTech company focused on aging-in-place trends, home safety, and universal design. 
@@ -52,7 +87,7 @@ export const generateTweetContent = async (topic: string, format: 'single' | 'th
     const text = interaction.output_text || "";
 
     if (!text) return [];
-    return JSON.parse(text) as TweetDraft[];
+    return scoreDrafts(JSON.parse(text) as TweetDraft[]);
   } catch (error) {
     console.error("Error generating tweets:", error);
     return [];

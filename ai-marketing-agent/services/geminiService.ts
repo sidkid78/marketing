@@ -1,6 +1,7 @@
 
 import { GoogleGenAI } from "@google/genai";
 import type { UserInput, Strategy, ContentIdea, PerformanceData, PerformanceAnalysis } from '../types';
+import { scoreAgainstRubrics } from '../../services/decisions';
 
 const MODEL_NAME = 'gemini-4-hydrogen';
 
@@ -152,7 +153,59 @@ export async function generateContentIdeas(userInput: UserInput, apiKey: string)
     store: false,
   });
   const jsonText = interaction.output_text?.trim() || '[]';
-  return JSON.parse(jsonText);
+  const groups: ContentIdea[] = JSON.parse(jsonText);
+  return scoreContentIdeas(groups, apiKey);
+}
+
+const IDEA_RUBRICS = {
+  hook: {
+    instructions: 'How strongly does the headline and opening of the caption stop a scrolling viewer?',
+    levels: [
+      'Generic or forgettable; easy to scroll past.',
+      'Somewhat interesting but predictable.',
+      'Clear, specific hook that earns a pause.',
+      'Highly compelling; creates curiosity or tension that demands a look.',
+    ],
+  },
+  cta: {
+    instructions: 'How clear and actionable is the call to action?',
+    levels: [
+      'Missing, vague, or unrelated to the offer.',
+      'Present but weak or generic.',
+      'Clear and relevant to the offer.',
+      'Specific, low-friction, and motivating.',
+    ],
+  },
+  platform_fit: {
+    instructions: 'How well does this idea fit the stated platform and its audience norms?',
+    levels: [
+      'Poor fit; format or tone is wrong for the platform.',
+      'Workable but not native to the platform.',
+      'Good fit for the platform.',
+      'Feels native and optimized for the platform.',
+    ],
+  },
+};
+
+/**
+ * Scores every idea with gemini-decision-1 (one request per idea, run in
+ * parallel) and sorts each group best-first. Ideas that fail to score keep
+ * their original order after the scored ones.
+ */
+async function scoreContentIdeas(groups: ContentIdea[], apiKey: string): Promise<ContentIdea[]> {
+  return Promise.all(
+    groups.map(async (group) => {
+      const scored = await Promise.all(
+        group.ideas.map(async (idea) => {
+          const input = JSON.stringify({ platform: group.platform, goal: group.goal, ...idea });
+          const score = await scoreAgainstRubrics(apiKey, input, IDEA_RUBRICS);
+          return score === null ? idea : { ...idea, quality_score: score };
+        }),
+      );
+      scored.sort((a, b) => (b.quality_score ?? -1) - (a.quality_score ?? -1));
+      return { ...group, ideas: scored };
+    }),
+  );
 }
 
 export async function analyzePerformance(performanceData: PerformanceData, goal: string, apiKey: string): Promise<PerformanceAnalysis> {

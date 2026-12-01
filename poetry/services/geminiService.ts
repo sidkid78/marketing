@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { ArtResult, ArtType, BrandConfiguration } from "../types";
+import { decideChoice } from "../../services/decisions";
 
 
 const SYSTEM_INSTRUCTION = `
@@ -21,9 +22,10 @@ FORMATS:
 - REEL: A rhythmic, time-based visual poem.
 
 FORMAT SELECTION (when the requested format is AUTO):
-- Under ~30 words or a single thesis → CARD.
-- ~30–150 words or list-like structure → CAROUSEL (one panel per idea).
-- Over ~150 words, or a story with beats / narrative arc → REEL (vertical 9:16).
+Choose by the shape of the content, not its length. Input can be anything from a single line to a long report.
+- A single thesis, statement, or image-like moment → CARD.
+- Distinct sections, points, or ideas that stand on their own → CAROUSEL (one panel per idea).
+- A story or argument that builds, with beats, momentum, or a narrative arc → REEL (vertical, time-based).
 - State the chosen format and why at the start of your rationale.
 
 TECHNICAL REQUIREMENTS:
@@ -106,9 +108,27 @@ async function generateMoodImage(ai: GoogleGenAI, prompt: string): Promise<strin
   }
 }
 
+type ConcreteArtType = Exclude<ArtType, 'auto'>;
+
+/**
+ * Picks card / carousel / reel with gemini-decision-1. Null on failure, so the
+ * caller falls back to letting the generation model choose.
+ */
+const decideArtType = (apiKey: string, text: string): Promise<ConcreteArtType | null> =>
+  decideChoice<ConcreteArtType>(
+    apiKey,
+    text,
+    'Which visual format best presents this text as a piece of kinetic digital art? Judge by the shape of the content, not its length.',
+    {
+      card: 'A single thesis, statement, or image-like moment best expressed as one powerful visual.',
+      carousel: 'Distinct sections, points, or ideas that each stand on their own, best shown as swipeable panels.',
+      reel: 'A story or argument that builds over time, with beats, momentum, or a narrative arc, best shown as a time-based vertical sequence.',
+    },
+  );
+
 export const generateKineticArt = async (
   apiKey: string,
-  inputText: string, 
+  inputText: string,
   images: string[] = [], 
   enableAiImage: boolean = false,
   artType: ArtType = "card",
@@ -117,11 +137,17 @@ export const generateKineticArt = async (
   const ai = new GoogleGenAI({ apiKey });
   let aiImageBase64: string | null = null;
 
-  if (enableAiImage) {
-    const imagePrompt = await generateImagePrompt(ai, inputText);
-    aiImageBase64 = await generateMoodImage(ai, imagePrompt);
-  }
-  
+  // Resolve 'auto' up front; stays 'auto' only if the decision call fails,
+  // in which case the generation model picks per FORMAT SELECTION.
+  const [decided, moodImage] = await Promise.all([
+    artType === 'auto' ? decideArtType(apiKey, inputText) : Promise.resolve(null),
+    enableAiImage
+      ? generateImagePrompt(ai, inputText).then((p) => generateMoodImage(ai, p))
+      : Promise.resolve(null),
+  ]);
+  if (decided) artType = decided;
+  aiImageBase64 = moodImage;
+
   const input: Array<Record<string, string>> = [{ type: 'text', text: `INPUT Text: "${inputText}"` }];
   if (artType) {
     input.push({ type: 'text', text: `FORMAT REQUESTED: ${artType.toUpperCase()}` });

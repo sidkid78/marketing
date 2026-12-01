@@ -236,7 +236,17 @@ export const ContentGenerator: React.FC<ContentGeneratorProps> = ({ activeAccoun
                     )}
 
                     <div className="mt-4 pt-4 border-t border-rule flex justify-between items-center">
-                      <span className="text-ink-soft text-xs font-medium uppercase">{draft.type}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-ink-soft text-xs font-medium uppercase">{draft.type}</span>
+                        {draft.quality_score !== undefined && (
+                          <span
+                            className="text-xs font-bold text-ink bg-muted border border-rule px-2 py-0.5 rounded-full"
+                            title="Brand voice and reader value, scored by Gemini Decision"
+                          >
+                            {draft.quality_score}/100
+                          </span>
+                        )}
+                      </div>
 
                       <div className="flex items-center space-x-2">
                         {postedIds.includes(idx) ? (
