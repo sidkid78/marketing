@@ -20,6 +20,12 @@ FORMATS:
 - CAROUSEL: A swipeable narrative journey.
 - REEL: A rhythmic, time-based visual poem.
 
+FORMAT SELECTION (when the requested format is AUTO):
+- Under ~30 words or a single thesis → CARD.
+- ~30–150 words or list-like structure → CAROUSEL (one panel per idea).
+- Over ~150 words, or a story with beats / narrative arc → REEL (vertical 9:16).
+- State the chosen format and why at the start of your rationale.
+
 TECHNICAL REQUIREMENTS:
 - Output: A single, self-contained HTML5 string.
 - Styling: Tailwind CSS is enabled. Use custom <style> for advanced effects.
@@ -151,7 +157,12 @@ export const generateKineticArt = async (
     }
   }
 
-  input.push({ type: 'text', text: `\n\nGenerate the ${artType} art. Ensure the layout matches the ${artType} format (e.g., vertical for reels, swipeable for carousels). Use advanced SVG filters as instructed. If branding is provided, use it as a creative launchpad.` });
+  input.push({
+    type: 'text',
+    text: artType === 'auto'
+      ? `\n\nAnalyze the text and autonomously select the best format (CARD, CAROUSEL, or REEL) following the FORMAT SELECTION rules, then generate it with a matching layout. Use advanced SVG filters as instructed. If branding is provided, use it as a creative launchpad.`
+      : `\n\nGenerate the ${artType} art. Ensure the layout matches the ${artType} format (e.g., vertical for reels, swipeable for carousels). Use advanced SVG filters as instructed. If branding is provided, use it as a creative launchpad.`,
+  });
 
   try {
     const interaction = await ai.interactions.create({

@@ -97,23 +97,24 @@ const InputPanel: React.FC<InputPanelProps> = ({ onGenerate, status, currentResu
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <label className="block text-xs font-bold text-ink-soft uppercase">Format</label>
-                {artType === null && (
+                {artType === 'auto' && (
                   <span className="text-[10px] font-bold text-ink uppercase tracking-wide bg-muted px-2 py-0.5 rounded-full">
                     AI Decides
                   </span>
                 )}
               </div>
-              <div className="flex p-1 bg-muted rounded-xl">
+              <div className="grid grid-cols-4 gap-1 p-1 bg-muted rounded-xl">
                 {[
                   { id: 'card', icon: Layout, label: 'Card' },
                   { id: 'carousel', icon: Layers, label: 'Carousel' },
-                  { id: 'reel', icon: Film, label: 'Reel' }
+                  { id: 'reel', icon: Film, label: 'Reel' },
+                  { id: 'auto', icon: Sparkles, label: 'Let AI Decide' }
                 ].map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setArtType(item.id as ArtType)}
-                    className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-all ${artType === item.id
+                    className={`flex flex-col items-center justify-center gap-1 py-2 px-1 text-[11px] leading-tight text-center font-bold rounded-lg transition-all ${artType === item.id
                         ? 'bg-white text-destructive'
                         : 'text-ink-soft hover:text-ink-soft'
                       }`}

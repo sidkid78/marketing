@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import InputPanel from './components/InputPanel';
 import PreviewPanel from './components/PreviewPanel';
 import { generateKineticArt } from './services/geminiService';
-import { ArtResult, GenerationStatus, ArtType } from './types';
+import { ArtResult, GenerationStatus, ArtType, BrandConfiguration } from './types';
 
 interface AppProps {
   apiKey?: string;
@@ -26,11 +26,17 @@ const App: React.FC<AppProps> = ({ apiKey: propApiKey }) => {
     }
   }, [propApiKey]);
 
-  const handleGenerate = async (text: string, images: string[] = [], enableAiImage: boolean = false, artType: ArtType = 'card') => {
+  const handleGenerate = async (
+    text: string,
+    images: string[] = [],
+    enableAiImage: boolean = false,
+    artType: ArtType = 'card',
+    brandConfig?: BrandConfiguration
+  ) => {
     setStatus('generating');
     setError(null);
     try {
-      const result = await generateKineticArt(apiKey, text, images, enableAiImage, artType);
+      const result = await generateKineticArt(apiKey, text, images, enableAiImage, artType, brandConfig);
       setCurrentResult(result);
       setStatus('success');
     } catch (err: any) {
