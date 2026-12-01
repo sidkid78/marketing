@@ -41,6 +41,8 @@ export interface Strategy {
 }
 
 export interface ContentIdeaItem {
+  /** 0–100 rubric score from gemini-decision-1; absent if scoring failed. */
+  quality_score?: number;
   headline: string;
   visual_direction: string;
   caption: string;

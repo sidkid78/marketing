@@ -6,6 +6,8 @@ export interface Metric {
 }
 
 export interface TweetDraft {
+  /** 0–100 rubric score from gemini-decision-1; absent if scoring failed. */
+  quality_score?: number;
   content: string;
   hashtags: string[];
   type: 'statistic' | 'infographic_caption' | 'reply' | 'thread';

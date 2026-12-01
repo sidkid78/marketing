@@ -3,7 +3,8 @@ export interface ArtResult {
   html: string;
 }
 
-export type ArtType = 'card' | 'carousel' | 'reel';
+/** 'auto' lets the model pick card, carousel or reel based on the text. */
+export type ArtType = 'card' | 'carousel' | 'reel' | 'auto';
 
 export interface BrandConfiguration {
   enabled: boolean;

@@ -37,7 +37,7 @@ export function createContentStudioService(apiKey: string) {
 
     try {
       const interaction = await ai.interactions.create({
-        model: "gemini-3.8-flash",
+        model: "gemini-4-hydrogen",
         input: prompt,
         store: false,
       });
@@ -78,7 +78,7 @@ export function createContentStudioService(apiKey: string) {
     topic: string,
   ): Promise<{ question: string; options: string[]; answer: string }> => {
     const interaction = await ai.interactions.create({
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       input: `Generate a single, clear multiple-choice question about "${topic}". Provide one correct answer and three plausible incorrect distractors.`,
       response_format: {
         type: 'text',

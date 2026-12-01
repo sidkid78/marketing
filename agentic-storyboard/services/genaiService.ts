@@ -20,7 +20,7 @@ export const analyzeStory = async (story: string): Promise<StoryScene[]> => {
   const client = getClient();
   try {
     const interaction = await client.interactions.create({
-      model: 'gemini-3.8-flash',
+      model: 'gemini-4-hydrogen',
       input: story,
       system_instruction: `Analyze the user's story and break it down into 1 to 5 distinct sequential scenes.
         For each scene:
@@ -137,7 +137,7 @@ export const generateSpeech = async (text: string): Promise<Uint8Array> => {
 export const generateVideoPrompt = async (text: string, imageDescription: string): Promise<string> => {
   const client = getClient();
   const interaction = await client.interactions.create({
-    model: 'gemini-3.8-flash',
+    model: 'gemini-4-hydrogen',
     input: `Write a precise, cinematic prompt for an AI video generator (Gemini Omni Flash) to animate a static image.
 
     Context Story: "${text}"

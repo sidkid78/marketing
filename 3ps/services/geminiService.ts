@@ -29,7 +29,7 @@ export const generateStrategy = async (input: StrategistInput, apiKey?: string):
   // Note: `propertyOrdering` was a Gemini schema extension and has no plain
   // JSON Schema equivalent, so it is dropped here.
   const interaction = await ai.interactions.create({
-    model: 'gemini-3.8-flash',
+    model: 'gemini-4-hydrogen',
     input: textPrompt,
     generation_config: { thinking_level: 'high' },
     response_format: {
