@@ -55,7 +55,7 @@ export const analyzeTask = async (apiKey: string, query: string, complexityHint?
           task_summary: { type: 'string' },
           identified_requirements: { type: 'array', items: { type: 'string' } },
           recommended_level: { type: 'string', enum: Object.values(PromptLevel) },
-          recommended_target_model: { type: 'string', description: "The specific model name like gemini-4-hydrogen or gemini-4-carbon" },
+          recommended_target_model: { type: 'string', description: "The specific model name like gemini-4-hydrogen or gemini-4-neon" },
           suggested_tools: { type: 'array', items: { type: 'string' } },
           complexity_factors: { type: 'array', items: { type: 'string' } },
           potential_challenges: { type: 'array', items: { type: 'string' } },
